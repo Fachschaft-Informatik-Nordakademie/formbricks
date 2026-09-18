@@ -9,6 +9,7 @@ interface ApiKeyListProps {
   isReadOnly: boolean;
   workspaces: TOrganizationWorkspace[];
   isFormbricksCloud: boolean;
+  canGrantOrganizationWriteAccess: boolean;
 }
 
 export const ApiKeyList = async ({
@@ -17,7 +18,8 @@ export const ApiKeyList = async ({
   isReadOnly,
   workspaces,
   isFormbricksCloud,
-}: ApiKeyListProps) => {
+  canGrantOrganizationWriteAccess,
+}: Readonly<ApiKeyListProps>) => {
   const apiKeys = await getApiKeysWithEnvironmentPermissions(organizationId);
 
   return (
@@ -28,6 +30,7 @@ export const ApiKeyList = async ({
       isReadOnly={isReadOnly}
       workspaces={workspaces}
       isFormbricksCloud={isFormbricksCloud}
+      canGrantOrganizationWriteAccess={canGrantOrganizationWriteAccess}
     />
   );
 };

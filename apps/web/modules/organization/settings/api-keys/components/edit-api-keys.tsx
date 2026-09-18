@@ -59,6 +59,7 @@ interface EditAPIKeysProps {
   isReadOnly: boolean;
   workspaces: TOrganizationWorkspace[];
   isFormbricksCloud: boolean;
+  canGrantOrganizationWriteAccess: boolean;
 }
 
 export const EditAPIKeys = ({
@@ -68,7 +69,8 @@ export const EditAPIKeys = ({
   isReadOnly,
   workspaces,
   isFormbricksCloud,
-}: EditAPIKeysProps) => {
+  canGrantOrganizationWriteAccess,
+}: Readonly<EditAPIKeysProps>) => {
   const { t } = useTranslation();
   const [isAddAPIKeyModalOpen, setIsAddAPIKeyModalOpen] = useState(false);
   const [isDeleteKeyModalOpen, setIsDeleteKeyModalOpen] = useState(false);
@@ -242,6 +244,7 @@ export const EditAPIKeys = ({
         workspaces={workspaces}
         isCreatingAPIKey={isLoading}
         isFormbricksCloud={isFormbricksCloud}
+        canGrantOrganizationWriteAccess={canGrantOrganizationWriteAccess}
       />
       {activeKey && (
         <ViewPermissionModal
