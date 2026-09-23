@@ -3,7 +3,7 @@ import { ResourceNotFoundError } from "@formbricks/types/errors";
 import { isSurveyResponsePresentAction, sendLinkSurveyEmailAction, validateSurveyPinAction } from "./actions";
 import { getSurveyWithMetadata, isSurveyResponsePresent } from "./lib/data";
 import { getPageAccess } from "./lib/fsinf-respondent-sso/page-gate";
-import { checkAndValidateSingleUseId } from "./lib/helper";
+import { resolveSingleUseIdForSurvey } from "./lib/single-use-link";
 
 // FSINF: the PIN action is a public, session-less action that hands out the survey definition. It must only
 // do so for a survey a visitor could open on /s/<id> right now (upstream ENG-4032 / ENG-4041, backported
@@ -27,7 +27,7 @@ vi.mock("./lib/data", () => ({
   isSurveyResponsePresent: vi.fn(() => vi.fn().mockResolvedValue(false)),
 }));
 vi.mock("./lib/pin-token", () => ({ createLinkSurveyPinToken: vi.fn(() => "pin-token") }));
-vi.mock("./lib/helper", () => ({ checkAndValidateSingleUseId: vi.fn() }));
+vi.mock("./lib/single-use-link", () => ({ resolveSingleUseIdForSurvey: vi.fn() }));
 vi.mock("./lib/fsinf-respondent-sso/page-gate", () => ({ getPageAccess: vi.fn() }));
 
 const surveyId = "clsurvey00000000000000000";
@@ -87,7 +87,7 @@ describe("validateSurveyPinAction", () => {
 
   test("rejects a single-use survey without a valid single-use link", async () => {
     mockSurvey({ singleUse: { enabled: true, isEncrypted: true } });
-    vi.mocked(checkAndValidateSingleUseId).mockReturnValue(null);
+    vi.mocked(resolveSingleUseIdForSurvey).mockReturnValue(null);
     await expect(pinAction({ parsedInput: { surveyId, pin: "1234" } })).rejects.toThrow(
       ResourceNotFoundError
     );
@@ -95,12 +95,18 @@ describe("validateSurveyPinAction", () => {
 
   test("accepts a single-use survey with a valid single-use link", async () => {
     mockSurvey({ singleUse: { enabled: true, isEncrypted: false } });
-    vi.mocked(checkAndValidateSingleUseId).mockReturnValue("su-1");
+    vi.mocked(resolveSingleUseIdForSurvey).mockReturnValue("su-1");
     const result = await pinAction({
       parsedInput: { surveyId, pin: "1234", suId: "su-1", suToken: "tok" },
     });
     expect(result.survey).toBeDefined();
-    expect(checkAndValidateSingleUseId).toHaveBeenCalledWith("su-1", false, surveyId, "tok");
+    expect(resolveSingleUseIdForSurvey).toHaveBeenCalledWith({
+      surveyId,
+      isEncrypted: false,
+      suId: "su-1",
+      suToken: "tok",
+      surface: "link_page",
+    });
   });
 
   test.each(["login", "denied", "unconfigured"] as const)(

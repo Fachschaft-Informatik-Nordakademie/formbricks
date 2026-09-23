@@ -9,9 +9,9 @@ import { rateLimitConfigs } from "@/modules/core/rate-limit/rate-limit-configs";
 import { sendLinkSurveyToVerifiedEmail } from "@/modules/email";
 import { getSurveyWithMetadata, isSurveyResponsePresent } from "@/modules/survey/link/lib/data";
 import { getPageAccess } from "@/modules/survey/link/lib/fsinf-respondent-sso/page-gate";
-import { checkAndValidateSingleUseId } from "@/modules/survey/link/lib/helper";
 import { createLinkSurveyPinToken } from "@/modules/survey/link/lib/pin-token";
 import { isLinkSurveyOpenForResponses } from "@/modules/survey/link/lib/public-access";
+import { resolveSingleUseIdForSurvey } from "@/modules/survey/link/lib/single-use-link";
 
 /**
  * Loads the survey behind one of the link page's public, session-less actions. A survey respondents can't
@@ -62,12 +62,13 @@ export const validateSurveyPinAction = actionClient
     // Single-use: without a valid link the page shows "link invalid", so this answers "not found" (ENG-4041).
     if (
       survey.singleUse?.enabled &&
-      !checkAndValidateSingleUseId(
-        parsedInput.suId,
-        survey.singleUse.isEncrypted,
-        survey.id,
-        parsedInput.suToken
-      )
+      !resolveSingleUseIdForSurvey({
+        surveyId: survey.id,
+        isEncrypted: Boolean(survey.singleUse.isEncrypted),
+        suId: parsedInput.suId,
+        suToken: parsedInput.suToken,
+        surface: "link_page",
+      })
     ) {
       throw new ResourceNotFoundError("Survey", parsedInput.surveyId);
     }
