@@ -38,15 +38,15 @@ vi.mock("@/modules/core/rate-limit/helpers", () => ({
 vi.mock("@/modules/core/rate-limit/rate-limit-configs", () => ({
   rateLimitConfigs: { actions: {}, auth: {} },
 }));
-vi.mock("@/modules/ee/audit-logs/lib/handler", () => ({
+vi.mock("@/modules/fsinf-ce/audit-logs/lib/handler", () => ({
   withAuditLogging: vi.fn((_event: string, _type: string, fn: unknown) => fn),
 }));
-vi.mock("@/modules/ee/license-check/lib/utils", () => ({
+vi.mock("@/modules/fsinf-ce/features", () => ({
   getBulkInvitePermission: vi.fn(),
   getIsMultiOrgEnabled: vi.fn(),
 }));
-vi.mock("@/modules/ee/role-management/actions", () => ({ checkRoleManagementPermission: vi.fn() }));
-vi.mock("@/modules/ee/teams/lib/roles", () => ({ getTeamsWhereUserIsAdmin: vi.fn() }));
+vi.mock("@/modules/fsinf-ce/role-management/actions", () => ({ checkRoleManagementPermission: vi.fn() }));
+vi.mock("@/modules/fsinf-ce/teams/lib/roles", () => ({ getTeamsWhereUserIsAdmin: vi.fn() }));
 vi.mock("@/modules/email", () => ({ sendInviteMemberEmail: vi.fn() }));
 vi.mock("@/modules/organization/settings/teams/lib/membership", () => ({
   deleteMembership: vi.fn(),
