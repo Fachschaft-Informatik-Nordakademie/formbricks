@@ -336,6 +336,24 @@ describe("Tests for updateSurvey", () => {
       expect(updateArg?.where).toEqual({ id: updateSurveyInput.id });
     });
 
+    test("FSINF: keeps the respondent SSO and fingerprint settings on save (ENG-7127 allowlist)", async () => {
+      prisma.survey.findUnique.mockResolvedValueOnce(mockSurveyOutput);
+      prisma.survey.update.mockResolvedValueOnce(mockSurveyOutput);
+      const fsinfSso = {
+        enabled: true,
+        allowedGroups: ["fs-inf"],
+        allowedUsers: [],
+        recordIdentity: false,
+        oneResponsePerUser: true,
+      };
+      const fsinfFingerprint = { enabled: true, purpose: "Doppelte Abstimmungen erkennen und prüfen" };
+
+      await updateSurvey({ ...updateSurveyInput, fsinfSso, fsinfFingerprint } as TSurvey);
+
+      const updateArg = vi.mocked(prisma.survey.update).mock.calls.at(-1)?.[0];
+      expect(updateArg?.data).toMatchObject({ fsinfSso, fsinfFingerprint });
+    });
+
     // Note: Language handling tests (for languages.length > 0 fix) are covered in
     // apps/web/modules/survey/editor/lib/survey.test.ts where we have better control
     // over the test mocks. The key fix ensures languages.length > 0 (not > 1) is used.

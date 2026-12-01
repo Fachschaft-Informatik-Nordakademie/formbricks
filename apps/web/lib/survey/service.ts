@@ -354,6 +354,9 @@ const SURVEY_SAVE_KEYS = {
   customHeadScripts: "column",
   customHeadScriptsMode: "column",
   type: "column",
+  // FSINF: respondent SSO and device-fingerprint settings are plain JSONB columns of the survey row.
+  fsinfSso: "column",
+  fsinfFingerprint: "column",
   questions: "handler",
   triggers: "handler",
   segment: "handler",
